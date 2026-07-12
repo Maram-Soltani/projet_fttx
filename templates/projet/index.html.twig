@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Projets{% endblock %}
+
+{% block body %}
+    <h1>Projets FTTX</h1>
+
+    <div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Référence</th>
+                <th>Statut</th>
+                <th>Localisation</th>
+                <th>Créé le</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for projet in projets %}
+            <tr>
+                <td>{{ projet.nom }}</td>
+                <td>{{ projet.reference }}</td>
+                <td>{{ projet.statut }}</td>
+                <td>{{ projet.localisation }}</td>
+                <td>{{ projet.dateCreation ? projet.dateCreation|date('d/m/Y') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_projet_show', {'id': projet.id}) }}">voir</a>
+                    <a href="{{ path('app_projet_edit', {'id': projet.id}) }}">modifier</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">Aucun projet enregistré pour le moment.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <a href="{{ path('app_projet_new') }}" class="btn">+ Nouveau projet</a>
+{% endblock %}

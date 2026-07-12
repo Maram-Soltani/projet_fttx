@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le bilan{% endblock %}
+
+{% block body %}
+    <h1>Modifier le bilan</h1>
+
+    <div class="card">
+        {{ include('bilan_liaison/_form.html.twig', {'button_label': 'Recalculer et mettre à jour'}) }}
+    </div>
+
+    <a href="{{ path('app_projet_show', {'id': bilan_liaison.projet.id}) }}">← Retour au projet</a>
+{% endblock %}

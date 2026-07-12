@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Projet{% endblock %}
+
+{% block body %}
+    <h1>{{ projet.nom }}</h1>
+
+    <div class="card">
+    <table class="table">
+        <tbody>
+            <tr><th>Référence</th><td>{{ projet.reference }}</td></tr>
+            <tr><th>Statut</th><td>{{ projet.statut }}</td></tr>
+            <tr><th>Localisation</th><td>{{ projet.localisation }}</td></tr>
+            <tr><th>Description</th><td>{{ projet.description }}</td></tr>
+            <tr><th>Créé le</th><td>{{ projet.dateCreation ? projet.dateCreation|date('d/m/Y H:i') : '' }}</td></tr>
+        </tbody>
+    </table>
+    <a href="{{ path('app_projet_index') }}">← Retour à la liste</a>
+    <a href="{{ path('app_projet_edit', {'id': projet.id}) }}">modifier</a>
+    </div>
+
+    <div class="card">
+    <h2>Bilans de liaison</h2>
+    {% if projet.bilanLiaisons is empty %}
+        <p>Aucun bilan enregistré pour ce projet.</p>
+    {% else %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date calcul</th>
+                    <th class="num">Atténuation</th>
+                    <th class="num">Puis. reçue</th>
+                    <th class="num">Marge dispo.</th>
+                    <th class="num">Distance max</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bilan in projet.bilanLiaisons %}
+                    <tr>
+                        <td>{{ bilan.dateCalcul ? bilan.dateCalcul|date('d/m/Y H:i') : '' }}</td>
+                        <td class="num">{{ bilan.attenuationTotale }} dB</td>
+                        <td class="num">{{ bilan.puissanceRecue }} dBm</td>
+                        <td class="num">{{ bilan.margeDisponible }} dB</td>
+                        <td class="num">{{ bilan.distanceMaxTheorique }} km</td>
+                        <td><a href="{{ path('app_bilan_liaison_show', {'id': bilan.id}) }}">voir</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    <br>
+    <a href="{{ path('app_bilan_liaison_new', {'projetId': projet.id}) }}" class="btn">
+        + Ajouter un bilan de liaison
+    </a>
+    </div>
+{% endblock %}

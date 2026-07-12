@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% block title %}Utilisateurs{% endblock %}
+{% block body %}
+    <h1>Utilisateurs</h1>
+    <div class="card">
+    <table class="table">
+        <thead>
+            <tr><th>Nom</th><th>Prénom</th><th>Email</th><th>Rôle</th><th>actions</th></tr>
+        </thead>
+        <tbody>
+        {% for utilisateur in utilisateurs %}
+            <tr>
+                <td>{{ utilisateur.nom }}</td>
+                <td>{{ utilisateur.prenom }}</td>
+                <td>{{ utilisateur.email }}</td>
+                <td>{{ utilisateur.role }}</td>
+                <td>
+                    <a href="{{ path('app_utilisateur_show', {'id': utilisateur.id}) }}">voir</a>
+                    <a href="{{ path('app_utilisateur_edit', {'id': utilisateur.id}) }}">modifier</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">Aucun utilisateur enregistré.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <a href="{{ path('app_utilisateur_new') }}" class="btn">+ Nouvel utilisateur</a>
+{% endblock %}

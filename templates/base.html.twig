@@ -1,24 +1,112 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}FTTX Manager{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    {% block stylesheets %}
+    <style>
+        :root {
+            --navy: #0B1F3A;
+            --teal: #17B8A6;
+            --blue: #2E6FF2;
+            --amber: #F5A623;
+            --pink: #E84393;
+            --purple: #7C4DFF;
+            --surface: #F7F9FC;
+            --card: #FFFFFF;
+            --text: #1A2433;
+            --muted: #6B7785;
+            --border: #E2E6ED;
+            --danger: #E5484D;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; font-family: 'Inter', sans-serif;
+            background: var(--surface); color: var(--text);
+            font-size: 15px; line-height: 1.5;
+        }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: var(--navy); margin: 0 0 0.6em; }
+        h1 { font-size: 26px; letter-spacing: -0.01em; }
+        h2 { font-size: 19px; }
+        h3 { font-size: 16px; }
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+        .navbar {
+            background: var(--navy); display: flex; align-items: center;
+            justify-content: space-between; padding: 14px 32px;
+        }
+        .navbar-brand { display: flex; align-items: center; gap: 12px; }
+        .navbar-brand img { height: 34px; width: auto; border-radius: 6px; }
+        .navbar-brand .app-name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: #fff; font-size: 16px; line-height: 1.2; }
+        .navbar-brand .app-name small { display: block; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 11px; color: #97A6C4; letter-spacing: 0.03em; }
+        .navbar-links { display: flex; gap: 4px; }
+        .navbar-links a { color: #C6D1EA; text-decoration: none; font-size: 13.5px; font-weight: 500; padding: 8px 14px; border-radius: 7px; transition: background 0.15s, color 0.15s; }
+        .navbar-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
 
-        {% set frankenphpHotReload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphpHotReload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
+        .spectrum-bar {
+            height: 4px; width: 100%;
+            background: linear-gradient(90deg, var(--teal) 0%, #3FCE9A 16%, #A8D93C 32%, var(--amber) 48%, #F2784B 62%, var(--pink) 76%, var(--purple) 90%, var(--blue) 100%);
+        }
+
+        .page { max-width: 1080px; margin: 0 auto; padding: 36px 24px 60px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; }
+
+        .table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .table th, .table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+        .table th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .table tbody tr:hover { background: #FAFBFD; }
+        .table td.num, .table th.num { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+        table.table tbody tr th { width: 220px; text-transform: none; font-size: 14px; color: var(--navy); font-weight: 600; }
+
+        form { display: flex; flex-direction: column; gap: 16px; max-width: 460px; }
+        label { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 6px; display: block; }
+        input[type=text], input[type=number], input[type=email], input[type=password], input[type=datetime-local], textarea, select {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+            font-family: 'Inter', sans-serif; font-size: 14px; background: #fff; color: var(--text);
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(46,111,242,0.12); }
+
+        .btn, button, a.btn {
+            display: inline-flex; align-items: center; gap: 6px; background: var(--blue); color: #fff;
+            border: none; padding: 10px 18px; border-radius: 8px; font-family: 'Inter', sans-serif;
+            font-weight: 600; font-size: 13.5px; cursor: pointer; text-decoration: none; width: fit-content; transition: filter 0.15s;
+        }
+        .btn:hover, button:hover, a.btn:hover { filter: brightness(1.08); }
+
+        .page a:not(.btn) { color: var(--blue); font-weight: 500; text-decoration: none; margin-right: 14px; }
+        .page a:not(.btn):hover { text-decoration: underline; }
+
+        .resultats {
+            background: linear-gradient(135deg, #EAF2FF 0%, #F3EEFF 100%);
+            border: 1px solid #DCE6FA; border-radius: 12px; padding: 20px 24px; margin: 20px 0;
+        }
+        .resultats h3 { margin-bottom: 12px; }
+        .resultats p { font-family: 'JetBrains Mono', monospace; font-size: 14px; margin: 6px 0; color: var(--navy); }
+
+        hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+    </style>
+    {% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="{{ asset('images/logo-tt.jpg') }}" alt="Logo entreprise">
+            <div class="app-name">
+                FTTX Manager
+                <small>Gestion des projets &amp; bilan de liaison</small>
+            </div>
+        </div>
+        <div class="navbar-links">
+            <a href="{{ path('app_projet_index') }}">Projets</a>
+            <a href="{{ path('app_utilisateur_index') }}">Utilisateurs</a>
+            <a href="{{ path('app_bilan_liaison_index') }}">Bilans</a>
+        </div>
+    </nav>
+    <div class="spectrum-bar"></div>
+
+    <div class="page">
         {% block body %}{% endblock %}
-    </body>
+    </div>
+</body>
 </html>

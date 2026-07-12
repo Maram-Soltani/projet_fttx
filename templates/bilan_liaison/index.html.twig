@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bilans de liaison{% endblock %}
+
+{% block body %}
+    <h1>Bilans de liaison</h1>
+
+    <div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Projet</th>
+                <th class="num">Puis. émise</th>
+                <th class="num">Atténuation</th>
+                <th class="num">Puis. reçue</th>
+                <th class="num">Marge dispo.</th>
+                <th class="num">Distance max</th>
+                <th>Date calcul</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for bilan_liaison in bilan_liaisons %}
+            <tr>
+                <td>{{ bilan_liaison.projet.nom }}</td>
+                <td class="num">{{ bilan_liaison.puissanceEmise }} dBm</td>
+                <td class="num">{{ bilan_liaison.attenuationTotale }} dB</td>
+                <td class="num">{{ bilan_liaison.puissanceRecue }} dBm</td>
+                <td class="num">{{ bilan_liaison.margeDisponible }} dB</td>
+                <td class="num">{{ bilan_liaison.distanceMaxTheorique }} km</td>
+                <td>{{ bilan_liaison.dateCalcul ? bilan_liaison.dateCalcul|date('d/m/Y H:i') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_bilan_liaison_show', {'id': bilan_liaison.id}) }}">voir</a>
+                    <a href="{{ path('app_bilan_liaison_edit', {'id': bilan_liaison.id}) }}">modifier</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8">Aucun bilan enregistré pour le moment.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <p style="color: var(--muted); font-size: 13px;">
+        Pour ajouter un bilan, ouvrez d'abord un projet puis utilisez "Ajouter un bilan de liaison".
+    </p>
+    <a href="{{ path('app_projet_index') }}" class="btn">Voir les projets</a>
+{% endblock %}

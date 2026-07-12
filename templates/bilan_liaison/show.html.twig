@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bilan de liaison{% endblock %}
+
+{% block body %}
+    <h1>Bilan de liaison — {{ bilan_liaison.projet.nom }}</h1>
+
+    <div class="card">
+    <h3>Paramètres saisis</h3>
+    <table class="table">
+        <tbody>
+            <tr><th>Puissance émise</th><td>{{ bilan_liaison.puissanceEmise }} dBm</td></tr>
+            <tr><th>Sensibilité récepteur</th><td>{{ bilan_liaison.sensibiliteRecepteur }} dBm</td></tr>
+            <tr><th>Longueur liaison</th><td>{{ bilan_liaison.longueurLiaison }} km</td></tr>
+            <tr><th>Affaiblissement linéique</th><td>{{ bilan_liaison.affaiblissementLineique }} dB/km</td></tr>
+            <tr><th>Nombre connecteurs</th><td>{{ bilan_liaison.nombreConnecteurs }}</td></tr>
+            <tr><th>Nombre épissures</th><td>{{ bilan_liaison.nombreEpissures }}</td></tr>
+            <tr><th>Marge sécurité</th><td>{{ bilan_liaison.margeSecurite }} dB</td></tr>
+            <tr><th>Date calcul</th><td>{{ bilan_liaison.dateCalcul ? bilan_liaison.dateCalcul|date('d/m/Y H:i') : '' }}</td></tr>
+        </tbody>
+    </table>
+    </div>
+
+    <div class="resultats">
+        <h3>Résultats du calcul</h3>
+        <p>Atténuation totale : {{ bilan_liaison.attenuationTotale }} dB</p>
+        <p>Puissance reçue : {{ bilan_liaison.puissanceRecue }} dBm</p>
+        <p>Marge disponible : {{ bilan_liaison.margeDisponible }} dB</p>
+        <p>Distance max théorique : {{ bilan_liaison.distanceMaxTheorique }} km</p>
+    </div>
+
+    <a href="{{ path('app_projet_show', {'id': bilan_liaison.projet.id}) }}">← Retour au projet</a>
+    <a href="{{ path('app_bilan_liaison_edit', {'id': bilan_liaison.id}) }}">modifier</a>
+    {{ include('bilan_liaison/_delete_form.html.twig') }}
+{% endblock %}
