@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block body %}
+    <div style="max-width: 460px; margin: 20px auto 0;">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <h1>Créer un compte</h1>
+            <p style="color: var(--muted); font-size: 13.5px; max-width: 380px; margin: 0 auto;">
+                Réservé au personnel technique. Choisissez votre rôle ci-dessous.
+                Le compte administrateur existe déjà et n'est pas créé depuis
+                cette page.
+            </p>
+        </div>
+
+        <div class="card">
+            {{ form_start(form, {attr: {style: 'max-width: none;', novalidate: 'novalidate'}}) }}
+                <div>
+                    {{ form_label(form.prenom) }}
+                    {{ form_widget(form.prenom) }}
+                    {{ form_errors(form.prenom) }}
+                </div>
+                <div>
+                    {{ form_label(form.nom) }}
+                    {{ form_widget(form.nom) }}
+                    {{ form_errors(form.nom) }}
+                </div>
+                <div>
+                    {{ form_label(form.email) }}
+                    {{ form_widget(form.email, {attr: {oninput: "liveCheckEmail(this, 'email-hint')"}}) }}
+                    <div id="email-hint" class="field-hint"></div>
+                    {{ form_errors(form.email) }}
+                </div>
+
+                <div>
+                    <label>Votre rôle</label>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        {% for child in form.role %}
+                            <label style="display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; font-weight: 500; font-size: 13.5px; cursor: pointer; flex: 1; min-width: 160px;">
+                                {{ form_widget(child, {attr: {style: 'width: auto; margin: 0;'}}) }}
+                                {{ child.vars.label }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form_errors(form.role) }}
+                </div>
+
+                <div>
+                    {{ form_label(form.plainPassword.first) }}
+                    <div class="pw-field">
+                        {{ form_widget(form.plainPassword.first, {attr: {oninput: "liveCheckPasswordLength(this, 'password-hint', 6)"}}) }}
+                        <button type="button" class="pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Afficher le mot de passe"><svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.86 21.86 0 0 1 5.06-6.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.9 21.9 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+                    </div>
+                    <div id="password-hint" class="field-hint"></div>
+                    {{ form_errors(form.plainPassword.first) }}
+                </div>
+                <div>
+                    {{ form_label(form.plainPassword.second) }}
+                    <div class="pw-field">
+                        {{ form_widget(form.plainPassword.second) }}
+                        <button type="button" class="pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Afficher le mot de passe"><svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.86 21.86 0 0 1 5.06-6.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.9 21.9 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+                    </div>
+                    {{ form_errors(form.plainPassword.second) }}
+                </div>
+
+                <button type="submit" style="width: 100%; justify-content: center;">Créer mon compte</button>
+            {{ form_end(form) }}
+
+            <p style="margin-top: 18px; text-align: center; font-size: 13.5px;">
+                Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

@@ -5,6 +5,21 @@
 {% block body %}
     <h1>Projets FTTX</h1>
 
+    <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <input type="text" name="q" value="{{ q }}" placeholder="Nom, référence, client...">
+        <select name="statut">
+            <option value="">Tous les statuts</option>
+            {% for s in ['EN_COURS','TERMINE','SUSPENDU','REJETE'] %}
+                <option value="{{ s }}" {{ statut == s ? 'selected' }}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="localisation" value="{{ localisation }}" placeholder="Localisation">
+        <button type="submit" class="btn">Filtrer</button>
+        {% if statut or localisation or q %}
+            <a href="{{ path('app_projet_index') }}" class="btn btn-outline">Réinitialiser</a>
+        {% endif %}
+    </form>
+
     <div class="card">
     <table class="table">
         <thead>
@@ -12,6 +27,7 @@
                 <th>Nom</th>
                 <th>Référence</th>
                 <th>Statut</th>
+                <th>Phase</th>
                 <th>Localisation</th>
                 <th>Créé le</th>
                 <th>actions</th>
@@ -23,6 +39,7 @@
                 <td>{{ projet.nom }}</td>
                 <td>{{ projet.reference }}</td>
                 <td>{{ projet.statut }}</td>
+                <td>{{ projet.phaseActuelle }}</td>
                 <td>{{ projet.localisation }}</td>
                 <td>{{ projet.dateCreation ? projet.dateCreation|date('d/m/Y') : '' }}</td>
                 <td>
@@ -32,7 +49,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="6">Aucun projet enregistré pour le moment.</td>
+                <td colspan="7">Aucun projet ne correspond à votre recherche.</td>
             </tr>
         {% endfor %}
         </tbody>
@@ -40,4 +57,72 @@
     </div>
 
     <a href="{{ path('app_projet_new') }}" class="btn">+ Nouveau projet</a>
+
+    <h2 style="margin-top: 32px;">Tableau de bord analytique</h2>
+    <div class="card">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;">
+            <div>
+                <h3 style="margin-top: 0;">Projets par phase</h3>
+                <canvas id="chartPhases" height="180"></canvas>
+            </div>
+            <div>
+                <h3 style="margin-top: 0;">Projets par région</h3>
+                <canvas id="chartRegions" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <h3 style="margin-top: 0;">Clients par ingénieur / chef de projet</h3>
+        <canvas id="chartClients" height="120"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+        new Chart(document.getElementById('chartPhases'), {
+            type: 'bar',
+            data: {
+                labels: {{ dashboard.phases.labels|json_encode|raw }},
+                datasets: [{
+                    label: 'Projets',
+                    data: {{ dashboard.phases.data|json_encode|raw }},
+                    backgroundColor: '#3B82F6',
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById('chartRegions'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ dashboard.regions.labels|json_encode|raw }},
+                datasets: [{
+                    data: {{ dashboard.regions.data|json_encode|raw }},
+                    backgroundColor: ['#159895', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#10B981', '#6366F1'],
+                }]
+            },
+            options: {
+                plugins: { legend: { position: 'right' } }
+            }
+        });
+
+        new Chart(document.getElementById('chartClients'), {
+            type: 'bar',
+            data: {
+                labels: {{ dashboard.clients.labels|json_encode|raw }},
+                datasets: [{
+                    label: 'Clients',
+                    data: {{ dashboard.clients.data|json_encode|raw }},
+                    backgroundColor: '#159895',
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    </script>
 {% endblock %}

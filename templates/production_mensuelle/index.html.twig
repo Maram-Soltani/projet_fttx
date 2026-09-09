@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Production — {{ projet.nom }}{% endblock %}
+
+{% block body %}
+    <h1>Production « {{ projet.nom }} »</h1>
+    <p style="color: var(--muted); margin-top: -10px;">Phase 7 · Production — suivi mensuel des clients raccordés (F0)</p>
+
+    <div class="card">
+        <h2>Historique</h2>
+        {% if chartLabels|length > 0 %}
+            <canvas id="productionChart" height="90"></canvas>
+        {% else %}
+            <p style="color: var(--muted);">Aucune donnée de production pour le moment.</p>
+        {% endif %}
+    </div>
+
+    <div class="card" style="max-width: 460px;">
+        <h2>Ajouter un mois</h2>
+        {{ form_start(form) }}
+            <div>
+                {{ form_label(form.mois) }}
+                {{ form_widget(form.mois, {attr: {required: 'required'}}) }}
+                {{ form_errors(form.mois) }}
+            </div>
+            <div>
+                {{ form_label(form.nombreClientsF0) }}
+                {{ form_widget(form.nombreClientsF0, {attr: {required: 'required', min: 0}}) }}
+                {{ form_errors(form.nombreClientsF0) }}
+            </div>
+            <button type="submit">Ajouter</button>
+        {{ form_end(form) }}
+    </div>
+
+    <a href="{{ path('app_projet_show', {'id': projet.id}) }}">← Retour au projet</a>
+
+    {% if chartLabels|length > 0 %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+        <script>
+            new Chart(document.getElementById('productionChart'), {
+                type: 'line',
+                data: {
+                    labels: {{ chartLabels|json_encode|raw }},
+                    datasets: [{
+                        label: 'Clients F0 raccordés',
+                        data: {{ chartData|json_encode|raw }},
+                        borderColor: '#159895',
+                        backgroundColor: 'rgba(21, 152, 149, 0.15)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

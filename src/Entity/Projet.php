@@ -15,7 +15,7 @@ class Projet
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(name: 'nom_projet', length: 255)]
     private ?string $nom = null;
 
     #[ORM\Column(length: 50)]
@@ -33,12 +33,49 @@ class Projet
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
+    #[ORM\Column(name: 'nom_client', length: 150, nullable: true)]
+    private ?string $nomClient = null;
+
+    #[ORM\ManyToOne(inversedBy: 'projets')]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Region $region = null;
+
+    #[ORM\Column(length: 20)]
+    private ?string $phaseActuelle = 'IDEE';
+
     #[ORM\OneToMany(mappedBy: 'projet', targetEntity: BilanLiaison::class)]
     private Collection $bilanLiaisons;
 
     #[ORM\ManyToOne(inversedBy: 'projets')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(name: 'created_by', nullable: false)]
     private ?Utilisateur $createdBy = null;
+
+    #[ORM\OneToOne(mappedBy: 'projet', targetEntity: EtudeProjet::class, cascade: ['persist', 'remove'])]
+    private ?EtudeProjet $etudeProjet = null;
+
+    #[ORM\OneToOne(mappedBy: 'projet', targetEntity: ValidationProjet::class, cascade: ['persist', 'remove'])]
+    private ?ValidationProjet $validationProjet = null;
+
+    #[ORM\OneToOne(mappedBy: 'projet', targetEntity: PrerequisProjet::class, cascade: ['persist', 'remove'])]
+    private ?PrerequisProjet $prerequisProjet = null;
+
+    #[ORM\OneToOne(mappedBy: 'projet', targetEntity: DeploiementProjet::class, cascade: ['persist', 'remove'])]
+    private ?DeploiementProjet $deploiementProjet = null;
+
+    #[ORM\OneToOne(mappedBy: 'projet', targetEntity: ReceptionProjet::class, cascade: ['persist', 'remove'])]
+    private ?ReceptionProjet $receptionProjet = null;
+
+    /**
+     * @var Collection<int, ProductionMensuelle>
+     */
+    #[ORM\OneToMany(mappedBy: 'projet', targetEntity: ProductionMensuelle::class, cascade: ['persist', 'remove'])]
+    private Collection $productionsMensuelles;
+
+    public function __construct()
+    {
+        $this->bilanLiaisons = new ArrayCollection();
+        $this->productionsMensuelles = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -117,6 +154,42 @@ class Projet
         return $this;
     }
 
+    public function getNomClient(): ?string
+    {
+        return $this->nomClient;
+    }
+
+    public function setNomClient(?string $nomClient): static
+    {
+        $this->nomClient = $nomClient;
+
+        return $this;
+    }
+
+    public function getRegion(): ?Region
+    {
+        return $this->region;
+    }
+
+    public function setRegion(?Region $region): static
+    {
+        $this->region = $region;
+
+        return $this;
+    }
+
+    public function getPhaseActuelle(): ?string
+    {
+        return $this->phaseActuelle;
+    }
+
+    public function setPhaseActuelle(string $phaseActuelle): static
+    {
+        $this->phaseActuelle = $phaseActuelle;
+
+        return $this;
+    }
+
     public function getCreatedBy(): ?Utilisateur
     {
         return $this->createdBy;
@@ -129,36 +202,136 @@ class Projet
         return $this;
     }
 
-    public function __construct()
-    {
-        $this->bilanLiaisons = new ArrayCollection();
-    }
     /**
- * @return Collection<int, BilanLiaison>
- */
-public function getBilanLiaisons(): Collection
-{
-    return $this->bilanLiaisons;
-}
-
-public function addBilanLiaison(BilanLiaison $bilanLiaison): static
-{
-    if (!$this->bilanLiaisons->contains($bilanLiaison)) {
-        $this->bilanLiaisons->add($bilanLiaison);
-        $bilanLiaison->setProjet($this);
+     * @return Collection<int, BilanLiaison>
+     */
+    public function getBilanLiaisons(): Collection
+    {
+        return $this->bilanLiaisons;
     }
 
-    return $this;
-}
-
-public function removeBilanLiaison(BilanLiaison $bilanLiaison): static
-{
-    if ($this->bilanLiaisons->removeElement($bilanLiaison)) {
-        if ($bilanLiaison->getProjet() === $this) {
-            $bilanLiaison->setProjet(null);
+    public function addBilanLiaison(BilanLiaison $bilanLiaison): static
+    {
+        if (!$this->bilanLiaisons->contains($bilanLiaison)) {
+            $this->bilanLiaisons->add($bilanLiaison);
+            $bilanLiaison->setProjet($this);
         }
+
+        return $this;
     }
 
-    return $this;
-}
+    public function removeBilanLiaison(BilanLiaison $bilanLiaison): static
+    {
+        if ($this->bilanLiaisons->removeElement($bilanLiaison)) {
+            if ($bilanLiaison->getProjet() === $this) {
+                $bilanLiaison->setProjet(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getEtudeProjet(): ?EtudeProjet
+    {
+        return $this->etudeProjet;
+    }
+
+    public function setEtudeProjet(EtudeProjet $etudeProjet): static
+    {
+        if ($etudeProjet->getProjet() !== $this) {
+            $etudeProjet->setProjet($this);
+        }
+        $this->etudeProjet = $etudeProjet;
+
+        return $this;
+    }
+
+    public function getValidationProjet(): ?ValidationProjet
+    {
+        return $this->validationProjet;
+    }
+
+    public function setValidationProjet(ValidationProjet $validationProjet): static
+    {
+        if ($validationProjet->getProjet() !== $this) {
+            $validationProjet->setProjet($this);
+        }
+        $this->validationProjet = $validationProjet;
+
+        return $this;
+    }
+
+    public function getPrerequisProjet(): ?PrerequisProjet
+    {
+        return $this->prerequisProjet;
+    }
+
+    public function setPrerequisProjet(PrerequisProjet $prerequisProjet): static
+    {
+        if ($prerequisProjet->getProjet() !== $this) {
+            $prerequisProjet->setProjet($this);
+        }
+        $this->prerequisProjet = $prerequisProjet;
+
+        return $this;
+    }
+
+    public function getDeploiementProjet(): ?DeploiementProjet
+    {
+        return $this->deploiementProjet;
+    }
+
+    public function setDeploiementProjet(DeploiementProjet $deploiementProjet): static
+    {
+        if ($deploiementProjet->getProjet() !== $this) {
+            $deploiementProjet->setProjet($this);
+        }
+        $this->deploiementProjet = $deploiementProjet;
+
+        return $this;
+    }
+
+    public function getReceptionProjet(): ?ReceptionProjet
+    {
+        return $this->receptionProjet;
+    }
+
+    public function setReceptionProjet(ReceptionProjet $receptionProjet): static
+    {
+        if ($receptionProjet->getProjet() !== $this) {
+            $receptionProjet->setProjet($this);
+        }
+        $this->receptionProjet = $receptionProjet;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ProductionMensuelle>
+     */
+    public function getProductionsMensuelles(): Collection
+    {
+        return $this->productionsMensuelles;
+    }
+
+    public function addProductionsMensuelle(ProductionMensuelle $production): static
+    {
+        if (!$this->productionsMensuelles->contains($production)) {
+            $this->productionsMensuelles->add($production);
+            $production->setProjet($this);
+        }
+
+        return $this;
+    }
+
+    public function removeProductionsMensuelle(ProductionMensuelle $production): static
+    {
+        if ($this->productionsMensuelles->removeElement($production)) {
+            if ($production->getProjet() === $this) {
+                $production->setProjet(null);
+            }
+        }
+
+        return $this;
+    }
 }

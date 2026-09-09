@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vérification du code{% endblock %}
+
+{% block body %}
+    <div style="max-width: 420px; margin: 20px auto 0;">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <h1>Vérification du code</h1>
+            <p style="color: var(--muted); font-size: 13.5px;">
+                Un code à 6 chiffres a été envoyé à<br><strong>{{ email }}</strong>
+            </p>
+        </div>
+
+        <div class="card">
+            {{ form_start(form, {attr: {style: 'max-width: none;'}}) }}
+                <div>
+                    {{ form_label(form.code) }}
+                    {{ form_widget(form.code, {attr: {style: 'text-align: center; font-size: 24px; letter-spacing: 8px; font-family: monospace;'}}) }}
+                    {{ form_errors(form.code) }}
+                </div>
+                <button type="submit" style="width: 100%; justify-content: center;">Vérifier le code</button>
+            {{ form_end(form) }}
+
+            <p style="margin-top: 18px; text-align: center; font-size: 13px;">
+                Pas reçu ? <a href="{{ path('app_forgot_password') }}">Recommencer</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

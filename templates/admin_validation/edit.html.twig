@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Validation — {{ projet.nom }}{% endblock %}
+
+{% block body %}
+    <h1>Validation du projet « {{ projet.nom }} »</h1>
+    <p style="color: var(--muted); margin-top: -10px;">Phase 3 · Validation</p>
+
+    <div class="card" style="max-width: 500px;">
+        <h2>Résumé</h2>
+        <table class="table">
+            <tbody>
+                <tr>
+                    <th>Référence</th>
+                    <td>{{ projet.reference }}</td>
+                </tr>
+                <tr>
+                    <th>Région</th>
+                    <td>{{ projet.region ? projet.region.nom : '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Client</th>
+                    <td>{{ projet.nomClient ?: '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Nombre de ménages</th>
+                    <td>{{ projet.etudeProjet ? (projet.etudeProjet.nombreMenages ?: '—') : 'Étude non renseignée' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="max-width: 500px;">
+        <h2>Décision</h2>
+        {{ form_start(form) }}
+            <div>
+                {{ form_label(form.statut) }}
+                {{ form_widget(form.statut) }}
+                {{ form_errors(form.statut) }}
+            </div>
+            <div>
+                {{ form_label(form.commentaire) }}
+                {{ form_widget(form.commentaire, {attr: {rows: 3}}) }}
+                {{ form_errors(form.commentaire) }}
+            </div>
+            <button type="submit">Enregistrer la décision</button>
+        {{ form_end(form) }}
+    </div>
+
+    <a href="{{ path('app_projet_show', {'id': projet.id}) }}">← Retour au projet</a>
+{% endblock %}

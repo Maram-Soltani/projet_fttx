@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}FTTX Manager{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -9,7 +10,9 @@
     <style>
         :root {
             --navy: #0B1F3A;
+            --navy-2: #122A4D;
             --teal: #17B8A6;
+            --teal-light: #E4F7F4;
             --blue: #2E6FF2;
             --amber: #F5A623;
             --pink: #E84393;
@@ -22,6 +25,7 @@
             --danger: #E5484D;
         }
         * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
             margin: 0; font-family: 'Inter', sans-serif;
             background: var(--surface); color: var(--text);
@@ -31,25 +35,34 @@
         h1 { font-size: 26px; letter-spacing: -0.01em; }
         h2 { font-size: 19px; }
         h3 { font-size: 16px; }
+        a { color: var(--blue); }
 
+        /* ---------- Navbar (responsive) ---------- */
         .navbar {
             background: var(--navy); display: flex; align-items: center;
-            justify-content: space-between; padding: 14px 32px;
+            justify-content: space-between; padding: 14px 32px; position: relative; z-index: 20;
         }
         .navbar-brand { display: flex; align-items: center; gap: 12px; }
+        .navbar-brand a { display: flex; align-items: center; gap: 12px; text-decoration: none; }
         .navbar-brand img { height: 34px; width: auto; border-radius: 6px; }
         .navbar-brand .app-name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: #fff; font-size: 16px; line-height: 1.2; }
         .navbar-brand .app-name small { display: block; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 11px; color: #97A6C4; letter-spacing: 0.03em; }
-        .navbar-links { display: flex; gap: 4px; }
+        .navbar-links { display: flex; align-items: center; gap: 4px; }
         .navbar-links a { color: #C6D1EA; text-decoration: none; font-size: 13.5px; font-weight: 500; padding: 8px 14px; border-radius: 7px; transition: background 0.15s, color 0.15s; }
         .navbar-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .navbar-user { color: #97A6C4; font-size: 12.5px; margin-right: 6px; }
+        .navbar-links a.logout { color: #F5A2A6; }
+        .navbar-links a.login-btn { background: var(--blue); color: #fff; }
+        .navbar-links a.register-btn { background: var(--teal); color: #fff; }
+        .navbar-toggle { display: none; }
+        .navbar-toggle-label { display: none; }
 
         .spectrum-bar {
             height: 4px; width: 100%;
             background: linear-gradient(90deg, var(--teal) 0%, #3FCE9A 16%, #A8D93C 32%, var(--amber) 48%, #F2784B 62%, var(--pink) 76%, var(--purple) 90%, var(--blue) 100%);
         }
 
-        .page { max-width: 1080px; margin: 0 auto; padding: 36px 24px 60px; }
+        .page { max-width: 1080px; margin: 0 auto; padding: 36px 24px 60px; min-height: 50vh; }
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; }
 
         .table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -67,14 +80,36 @@
         }
         input:focus, textarea:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(46,111,242,0.12); }
 
+        /* ---------- Toggle afficher/masquer mot de passe ---------- */
+        .pw-field { position: relative; }
+        .pw-field input { padding-right: 42px; }
+        .pw-toggle {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; padding: 4px; cursor: pointer;
+            color: var(--muted); display: flex; align-items: center; justify-content: center;
+            width: auto; font-size: 0;
+        }
+        .pw-toggle:hover { color: var(--navy); filter: none; }
+        .pw-toggle svg { width: 19px; height: 19px; display: block; }
+        .pw-toggle .icon-hide { display: none; }
+        .pw-toggle.is-visible .icon-show { display: none; }
+        .pw-toggle.is-visible .icon-hide { display: block; }
+
+        .field-hint { display: none; color: var(--danger); font-size: 12.5px; margin-top: 6px; }
+        :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
         .btn, button, a.btn {
             display: inline-flex; align-items: center; gap: 6px; background: var(--blue); color: #fff;
             border: none; padding: 10px 18px; border-radius: 8px; font-family: 'Inter', sans-serif;
-            font-weight: 600; font-size: 13.5px; cursor: pointer; text-decoration: none; width: fit-content; transition: filter 0.15s;
+            font-weight: 600; font-size: 13.5px; cursor: pointer; text-decoration: none; width: fit-content; transition: filter 0.15s, transform 0.1s;
         }
         .btn:hover, button:hover, a.btn:hover { filter: brightness(1.08); }
+        .btn:active, button:active, a.btn:active { transform: translateY(1px); }
+        .btn-danger { background: var(--danger); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--navy); }
+        .btn-teal { background: var(--teal); }
 
-        .page a:not(.btn) { color: var(--blue); font-weight: 500; text-decoration: none; margin-right: 14px; }
+        .page a:not(.btn) { color: var(--blue); font-weight: 500; text-decoration: none; }
         .page a:not(.btn):hover { text-decoration: underline; }
 
         .resultats {
@@ -85,28 +120,172 @@
         .resultats p { font-family: 'JetBrains Mono', monospace; font-size: 14px; margin: 6px 0; color: var(--navy); }
 
         hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+        /* ---------- Signature motif : trace du signal optique ---------- */
+        .signal-line { position: relative; height: 2px; background: var(--border); border-radius: 2px; overflow: visible; }
+        .signal-line::after {
+            content: ''; position: absolute; top: 50%; left: 0; width: 10px; height: 10px;
+            background: var(--teal); border-radius: 50%; transform: translateY(-50%);
+            box-shadow: 0 0 0 4px var(--teal-light), 0 0 14px rgba(23,184,166,0.7);
+            animation: pulse-travel 3.2s ease-in-out infinite;
+        }
+        @keyframes pulse-travel {
+            0% { left: 0%; opacity: 0; }
+            8% { opacity: 1; }
+            92% { opacity: 1; }
+            100% { left: 100%; opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .signal-line::after { animation: none; left: 50%; opacity: 1; }
+        }
+
+        /* ---------- Footer ---------- */
+        .site-footer { background: var(--navy); color: #97A6C4; margin-top: 60px; }
+        .footer-inner { max-width: 1080px; margin: 0 auto; padding: 40px 24px 28px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+        .footer-inner h4 { color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 14px; margin: 0 0 12px; }
+        .footer-inner p, .footer-inner a { font-size: 13px; color: #97A6C4; line-height: 1.8; text-decoration: none; }
+        .footer-inner a:hover { color: #fff; }
+        .footer-inner ul { list-style: none; margin: 0; padding: 0; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); text-align: center; padding: 16px 24px; font-size: 12px; color: #6B7EA5; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 720px) {
+            .navbar { padding: 12px 18px; flex-wrap: wrap; }
+            .navbar-toggle-label {
+                display: flex; align-items: center; justify-content: center;
+                width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+                color: #fff; font-size: 18px; background: rgba(255,255,255,0.08);
+            }
+            .navbar-links {
+                flex-basis: 100%; flex-direction: column; align-items: stretch;
+                max-height: 0; overflow: hidden; transition: max-height 0.25s ease;
+                gap: 2px; margin-top: 0;
+            }
+            .navbar-toggle:checked ~ .navbar-links { max-height: 400px; margin-top: 14px; }
+            .navbar-links a { padding: 10px 12px; }
+            .navbar-user { padding: 6px 12px; }
+            .page { padding: 24px 16px 44px; }
+            .footer-inner { grid-template-columns: 1fr; gap: 24px; padding: 32px 20px 20px; }
+            form { max-width: 100%; }
+        }
     </style>
     {% endblock %}
 </head>
 <body>
     <nav class="navbar">
         <div class="navbar-brand">
-            <img src="{{ asset('images/logo-tt.jpg') }}" alt="Logo entreprise">
-            <div class="app-name">
-                FTTX Manager
-                <small>Gestion des projets &amp; bilan de liaison</small>
-            </div>
+            <a href="{{ path('app_home') }}">
+                <img src="{{ asset('images/images.jpg') }}" alt="Logo entreprise">
+                <div class="app-name">
+                    FTTX Manager
+                    <small>Gestion des projets &amp; bilan de liaison</small>
+                </div>
+            </a>
         </div>
+
+        <input type="checkbox" id="navbar-toggle" class="navbar-toggle">
+        <label for="navbar-toggle" class="navbar-toggle-label" aria-label="Ouvrir le menu">☰</label>
+
         <div class="navbar-links">
-            <a href="{{ path('app_projet_index') }}">Projets</a>
-            <a href="{{ path('app_utilisateur_index') }}">Utilisateurs</a>
-            <a href="{{ path('app_bilan_liaison_index') }}">Bilans</a>
+            {% if app.user %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_dashboard') }}">Tableau de bord</a>
+                    <a href="{{ path('app_admin_projet_index') }}">Projets</a>
+                    <a href="{{ path('app_utilisateur_index') }}">Utilisateurs</a>
+                {% else %}
+                    <a href="{{ path('app_projet_index') }}">Projets</a>
+                    <a href="{{ path('app_bilan_liaison_index') }}">Bilans</a>
+                {% endif %}
+                <a href="{{ path('app_profile_edit') }}" class="navbar-user" style="text-decoration: none;">{{ app.user.prenom }} {{ app.user.nom }}</a>
+                <a href="{{ path('app_logout') }}" class="logout">Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="login-btn">Se connecter</a>
+                <a href="{{ path('app_register') }}" class="register-btn">Créer un compte</a>
+            {% endif %}
         </div>
     </nav>
     <div class="spectrum-bar"></div>
 
     <div class="page">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="card" style="border-color: {{ label == 'success' ? '#B7E4C7' : (label == 'error' ? '#F5C2C7' : 'var(--border)') }}; background: {{ label == 'success' ? '#F0FBF4' : (label == 'error' ? '#FDF0F1' : 'var(--card)') }};">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
         {% block body %}{% endblock %}
     </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <h4>FTTX Manager</h4>
+                <p>Suivi du déploiement de la fibre optique dans les 24 régions de Tunisie, de l'idée du projet jusqu'à la mise en production.</p>
+            </div>
+            <div>
+                <h4>Plateforme</h4>
+                <ul>
+                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                    <li><a href="{{ path('app_login') }}">Se connecter</a></li>
+                    <li><a href="{{ path('app_register') }}">Créer un compte</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Assistance</h4>
+                <ul>
+                    <li><a href="#">Centre d'aide</a></li>
+                    <li><a href="#">Contacter le support</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">© {{ "now"|date("Y") }} FTTX Manager — Entreprise de télécommunication</div>
+    </footer>
+    <script>
+        function togglePasswordVisibility(btn) {
+            var field = btn.closest('.pw-field');
+            var input = field ? field.querySelector('input') : null;
+            if (!input) return;
+            var showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            btn.classList.toggle('is-visible', !showing);
+        }
+
+        function liveCheckEmail(input, hintId) {
+            var hint = document.getElementById(hintId);
+            if (!hint) return;
+            var value = input.value.trim();
+            if (value.length === 0) {
+                hint.textContent = '';
+                hint.style.display = 'none';
+                return;
+            }
+            if (value.indexOf('@') === -1) {
+                hint.textContent = "L'email doit contenir un @.";
+                hint.style.display = 'block';
+            } else {
+                hint.textContent = '';
+                hint.style.display = 'none';
+            }
+        }
+
+        function liveCheckPasswordLength(input, hintId, min) {
+            var hint = document.getElementById(hintId);
+            if (!hint) return;
+            var value = input.value;
+            if (value.length === 0) {
+                hint.textContent = '';
+                hint.style.display = 'none';
+                return;
+            }
+            if (value.length < min) {
+                hint.textContent = 'Le mot de passe doit contenir au moins ' + min + ' caractères.';
+                hint.style.display = 'block';
+            } else {
+                hint.textContent = '';
+                hint.style.display = 'none';
+            }
+        }
+    </script>
 </body>
 </html>

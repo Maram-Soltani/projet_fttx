@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Étude — {{ projet.nom }}{% endblock %}
+
+{% block body %}
+    <h1>Étude du projet « {{ projet.nom }} »</h1>
+    <p style="color: var(--muted); margin-top: -10px;">Phase 2 · Étude</p>
+
+    <div class="card" style="max-width: 560px;">
+        {{ form_start(form) }}
+            <div>
+                {{ form_label(form.nombreMenages) }}
+                {{ form_widget(form.nombreMenages, {attr: {required: 'required', min: 0}}) }}
+                {{ form_errors(form.nombreMenages) }}
+            </div>
+            <div>
+                {{ form_label(form.listeClientsAMigrer) }}
+                {{ form_widget(form.listeClientsAMigrer, {attr: {rows: 3, required: 'required'}}) }}
+                {{ form_errors(form.listeClientsAMigrer) }}
+            </div>
+            <div>
+                {{ form_label(form.potentielTechnique) }}
+                {{ form_widget(form.potentielTechnique, {attr: {rows: 3, required: 'required'}}) }}
+                {{ form_errors(form.potentielTechnique) }}
+            </div>
+            <div>
+                {{ form_label(form.potentielCommercial) }}
+                {{ form_widget(form.potentielCommercial, {attr: {rows: 3, required: 'required'}}) }}
+                {{ form_errors(form.potentielCommercial) }}
+            </div>
+            <div>
+                {{ form_label(form.coutGC) }}
+                {{ form_widget(form.coutGC, {attr: {required: 'required', min: 0, step: '0.001'}}) }}
+                {{ form_errors(form.coutGC) }}
+            </div>
+            <div>
+                {{ form_label(form.coutPrestation) }}
+                {{ form_widget(form.coutPrestation, {attr: {required: 'required', min: 0, step: '0.001'}}) }}
+                {{ form_errors(form.coutPrestation) }}
+            </div>
+            <div>
+                {{ form_label(form.coutMateriel) }}
+                {{ form_widget(form.coutMateriel, {attr: {required: 'required', min: 0, step: '0.001'}}) }}
+                {{ form_errors(form.coutMateriel) }}
+            </div>
+
+            <button type="submit">Enregistrer l'étude</button>
+        {{ form_end(form) }}
+    </div>
+
+    <a href="{{ path('app_projet_show', {'id': projet.id}) }}">← Retour au projet</a>
+{% endblock %}

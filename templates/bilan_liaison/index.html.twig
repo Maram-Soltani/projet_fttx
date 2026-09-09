@@ -4,6 +4,31 @@
 
 {% block body %}
     <h1>Bilans de liaison</h1>
+    <p style="color: var(--muted); margin-top: -12px; margin-bottom: 24px;">Vue d'ensemble des calculs de bilan optique</p>
+
+    {% set total_marge = 0 %}
+    {% set nb_negatifs = 0 %}
+    {% for b in bilan_liaisons %}
+        {% set total_marge = total_marge + b.margeDisponible %}
+        {% if b.margeDisponible < 0 %}
+            {% set nb_negatifs = nb_negatifs + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Bilans enregistrés</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--navy);">{{ bilan_liaisons|length }}</div>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Marge moyenne</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--navy);">{{ bilan_liaisons|length > 0 ? (total_marge / bilan_liaisons|length)|number_format(1) : '—' }} <span style="font-size: 14px; font-weight: 500; color: var(--muted);">dB</span></div>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Marges négatives</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: {{ nb_negatifs > 0 ? 'var(--danger)' : 'var(--teal)' }};">{{ nb_negatifs }}</div>
+        </div>
+    </div>
 
     <div class="card">
     <table class="table">
@@ -16,7 +41,7 @@
                 <th class="num">Marge dispo.</th>
                 <th class="num">Distance max</th>
                 <th>Date calcul</th>
-                <th>actions</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -26,7 +51,7 @@
                 <td class="num">{{ bilan_liaison.puissanceEmise }} dBm</td>
                 <td class="num">{{ bilan_liaison.attenuationTotale }} dB</td>
                 <td class="num">{{ bilan_liaison.puissanceRecue }} dBm</td>
-                <td class="num">{{ bilan_liaison.margeDisponible }} dB</td>
+                <td class="num" style="color: {{ bilan_liaison.margeDisponible < 0 ? 'var(--danger)' : 'inherit' }};">{{ bilan_liaison.margeDisponible }} dB</td>
                 <td class="num">{{ bilan_liaison.distanceMaxTheorique }} km</td>
                 <td>{{ bilan_liaison.dateCalcul ? bilan_liaison.dateCalcul|date('d/m/Y H:i') : '' }}</td>
                 <td>
@@ -36,7 +61,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="8">Aucun bilan enregistré pour le moment.</td>
+                <td colspan="8" style="color: var(--muted); text-align:center; padding: 24px;">Aucun bilan enregistré pour le moment.</td>
             </tr>
         {% endfor %}
         </tbody>
@@ -44,7 +69,7 @@
     </div>
 
     <p style="color: var(--muted); font-size: 13px;">
-        Pour ajouter un bilan, ouvrez d'abord un projet puis utilisez "Ajouter un bilan de liaison".
+        Pour ajouter un bilan, ouvrez d'abord un projet puis utilisez « Ajouter un bilan de liaison ».
     </p>
     <a href="{{ path('app_projet_index') }}" class="btn">Voir les projets</a>
 {% endblock %}

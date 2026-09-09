@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+    <h1>Mon profil</h1>
+
+    <div class="card" style="max-width: 480px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <span style="color: var(--muted); font-size: 13px;">Rôle</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--teal-light); color: var(--teal); padding: 4px 12px; border-radius: 20px;">
+                {{ utilisateur.role ? utilisateur.role.libelle : '—' }}
+            </span>
+        </div>
+        <p style="color: var(--muted); font-size: 12.5px; margin: 0 0 18px;">
+            Le rôle est attribué par un administrateur et ne peut pas être modifié depuis cette page.
+        </p>
+
+        {{ form_start(form, {attr: {style: 'max-width: none;'}}) }}
+            <div>
+                {{ form_label(form.prenom) }}
+                {{ form_widget(form.prenom) }}
+                {{ form_errors(form.prenom) }}
+            </div>
+            <div>
+                {{ form_label(form.nom) }}
+                {{ form_widget(form.nom) }}
+                {{ form_errors(form.nom) }}
+            </div>
+            <div>
+                {{ form_label(form.email) }}
+                {{ form_widget(form.email) }}
+                {{ form_errors(form.email) }}
+            </div>
+
+            <hr style="margin: 8px 0;">
+
+            <div>
+                {{ form_label(form.newPassword.first) }}
+                {{ form_widget(form.newPassword.first) }}
+                {{ form_errors(form.newPassword.first) }}
+            </div>
+            <div>
+                {{ form_label(form.newPassword.second) }}
+                {{ form_widget(form.newPassword.second) }}
+                {{ form_errors(form.newPassword.second) }}
+            </div>
+
+            <button type="submit">Enregistrer</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

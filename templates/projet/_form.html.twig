@@ -1,4 +1,44 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <div>
+        {{ form_label(form.nom) }}
+        {{ form_widget(form.nom) }}
+        {{ form_errors(form.nom) }}
+    </div>
+    <div>
+        {{ form_label(form.reference) }}
+        {{ form_widget(form.reference) }}
+        {{ form_errors(form.reference) }}
+    </div>
+    <div>
+        {{ form_label(form.nomClient) }}
+        {{ form_widget(form.nomClient) }}
+        {{ form_errors(form.nomClient) }}
+    </div>
+    <div>
+        {{ form_label(form.region) }}
+        {{ form_widget(form.region) }}
+        {{ form_errors(form.region) }}
+    </div>
+    <div>
+        {{ form_label(form.localisation) }}
+        {{ form_widget(form.localisation) }}
+        {{ form_errors(form.localisation) }}
+    </div>
+    <div>
+        {{ form_label(form.statut) }}
+        {{ form_widget(form.statut) }}
+        {{ form_errors(form.statut) }}
+    </div>
+    <div>
+        {{ form_label(form.phaseActuelle) }}
+        {{ form_widget(form.phaseActuelle) }}
+        {{ form_errors(form.phaseActuelle) }}
+    </div>
+    <div>
+        {{ form_label(form.description) }}
+        {{ form_widget(form.description, {attr: {rows: 4}}) }}
+        {{ form_errors(form.description) }}
+    </div>
+
+    <button type="submit">{{ button_label|default('Enregistrer') }}</button>
 {{ form_end(form) }}

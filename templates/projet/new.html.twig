@@ -5,8 +5,8 @@
 {% block body %}
     <h1>Nouveau projet</h1>
 
-    <div class="card">
-        {{ include('projet/_form.html.twig') }}
+    <div class="card" style="max-width: 560px;">
+        {{ include('projet/_form.html.twig', {'button_label': 'Créer le projet'}) }}
     </div>
 
     <a href="{{ path('app_projet_index') }}">← Retour à la liste</a>

@@ -1,43 +1,91 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Utilisateur index{% endblock %}
+{% block title %}Utilisateurs — Statistiques{% endblock %}
 
 {% block body %}
-    <h1>Utilisateur index</h1>
+    <h1>Utilisateurs</h1>
+    <p style="color: var(--muted); margin-top: -10px;">
+        Vue statistique en lecture seule. La création, la modification et la
+        suppression des comptes ne sont pas accessibles depuis cet écran.
+    </p>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Nom</th>
-                <th>Prenom</th>
-                <th>Email</th>
-                <th>Password</th>
-                <th>Role</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for utilisateur in utilisateurs %}
-            <tr>
-                <td>{{ utilisateur.id }}</td>
-                <td>{{ utilisateur.nom }}</td>
-                <td>{{ utilisateur.prenom }}</td>
-                <td>{{ utilisateur.email }}</td>
-                <td>{{ utilisateur.password }}</td>
-                <td>{{ utilisateur.role }}</td>
-                <td>
-                    <a href="{{ path('app_utilisateur_show', {'id': utilisateur.id}) }}">show</a>
-                    <a href="{{ path('app_utilisateur_edit', {'id': utilisateur.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="7">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="card">
+        <h2>Vue d'ensemble</h2>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="min-width: 140px;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size: 28px; font-weight: 600; color: var(--navy);">
+                    {{ total }}
+                </div>
+                <div style="color: var(--muted); font-size: 13px;">Comptes au total</div>
+            </div>
+            {% for row in parRole %}
+                <div style="min-width: 140px;">
+                    <div style="font-family:'JetBrains Mono',monospace; font-size: 28px; font-weight: 600; color: var(--navy);">
+                        {{ row.total }}
+                    </div>
+                    <div style="color: var(--muted); font-size: 13px;">
+                        {{ row.libelle }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
 
-    <a href="{{ path('app_utilisateur_new') }}">Create new</a>
+    <div class="card">
+        <h2>Clients par chef de projet / responsable</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Responsable</th>
+                    <th class="num">Nombre de clients</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in clientsParResponsable %}
+                <tr>
+                    <td>{{ row.prenom }} {{ row.nom }}</td>
+                    <td class="num">{{ row.nbClients }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="2">Aucun client rattaché à un projet pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Liste des comptes</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for utilisateur in utilisateurs %}
+                <tr>
+                    <td>{{ utilisateur.id }}</td>
+                    <td>{{ utilisateur.nom }}</td>
+                    <td>{{ utilisateur.prenom }}</td>
+                    <td>{{ utilisateur.email }}</td>
+                    <td>{{ utilisateur.role ? utilisateur.role.libelle : '—' }}</td>
+                    <td>
+                        <a href="{{ path('app_utilisateur_show', {'id': utilisateur.id}) }}">Voir la fiche</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">Aucun compte enregistré.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% endblock %}

@@ -1,57 +1,175 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Projet{% endblock %}
+{% block title %}{{ projet.nom }}{% endblock %}
 
 {% block body %}
-    <h1>{{ projet.nom }}</h1>
+    {% set etapes = {
+        'IDEE': 1, 'ETUDE': 2, 'VALIDATION': 3, 'PREREQUIS': 4,
+        'DEPLOIEMENT': 5, 'RECEPTION': 6, 'PRODUCTION': 7,
+    } %}
+    {% set etapeActuelle = etapes[projet.phaseActuelle] ?? 1 %}
+    {% set phases = [
+        { n: 1, nom: 'Idée' }, { n: 2, nom: 'Étude' }, { n: 3, nom: 'Validation' },
+        { n: 4, nom: 'Prérequis' }, { n: 5, nom: 'Déploiement' },
+        { n: 6, nom: 'Réception' }, { n: 7, nom: 'Production' },
+    ] %}
 
-    <div class="card">
-    <table class="table">
-        <tbody>
-            <tr><th>Référence</th><td>{{ projet.reference }}</td></tr>
-            <tr><th>Statut</th><td>{{ projet.statut }}</td></tr>
-            <tr><th>Localisation</th><td>{{ projet.localisation }}</td></tr>
-            <tr><th>Description</th><td>{{ projet.description }}</td></tr>
-            <tr><th>Créé le</th><td>{{ projet.dateCreation ? projet.dateCreation|date('d/m/Y H:i') : '' }}</td></tr>
-        </tbody>
-    </table>
-    <a href="{{ path('app_projet_index') }}">← Retour à la liste</a>
-    <a href="{{ path('app_projet_edit', {'id': projet.id}) }}">modifier</a>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+        <div>
+            <h1 style="margin-bottom: 4px;">{{ projet.nom }}</h1>
+            <p style="color: var(--muted); font-size: 13.5px; margin: 0;">
+                Réf. {{ projet.reference }}{% if projet.region %} · {{ projet.region.nom }}{% endif %}
+            </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{{ path('app_projet_edit', {'id': projet.id}) }}" class="btn btn-outline">Modifier</a>
+            {% if is_granted('ROLE_INGENIEUR') %}
+                <a href="{{ path('app_bilan_liaison_new', {'projetId': projet.id}) }}" class="btn">Calculer un bilan</a>
+            {% endif %}
+        </div>
     </div>
 
     <div class="card">
-    <h2>Bilans de liaison</h2>
-    {% if projet.bilanLiaisons is empty %}
-        <p>Aucun bilan enregistré pour ce projet.</p>
-    {% else %}
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Date calcul</th>
-                    <th class="num">Atténuation</th>
-                    <th class="num">Puis. reçue</th>
-                    <th class="num">Marge dispo.</th>
-                    <th class="num">Distance max</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for bilan in projet.bilanLiaisons %}
-                    <tr>
-                        <td>{{ bilan.dateCalcul ? bilan.dateCalcul|date('d/m/Y H:i') : '' }}</td>
-                        <td class="num">{{ bilan.attenuationTotale }} dB</td>
-                        <td class="num">{{ bilan.puissanceRecue }} dBm</td>
-                        <td class="num">{{ bilan.margeDisponible }} dB</td>
-                        <td class="num">{{ bilan.distanceMaxTheorique }} km</td>
-                        <td><a href="{{ path('app_bilan_liaison_show', {'id': bilan.id}) }}">voir</a></td>
-                    </tr>
+        <h2>Avancement</h2>
+        <div style="position: relative; padding: 6px 0 0;">
+            <div class="signal-line" style="position: absolute; top: 17px; left: 4%; right: 4%; width: 92%;"></div>
+            <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; position: relative;">
+                {% for phase in phases %}
+                    {% set fait = phase.n < etapeActuelle %}
+                    {% set actif = phase.n == etapeActuelle %}
+                    <div style="text-align: center;">
+                        <div style="width: 34px; height: 34px; border-radius: 50%;
+                            background: {{ fait or actif ? 'var(--teal)' : 'var(--card)' }};
+                            border: 2px solid {{ fait or actif ? 'var(--teal)' : 'var(--border)' }};
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;
+                            font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600;
+                            color: {{ fait or actif ? '#fff' : 'var(--navy)' }};
+                            {{ actif ? 'box-shadow: 0 0 0 4px var(--teal-light);' : '' }}">
+                            {{ phase.n }}
+                        </div>
+                        <div style="font-size: 12px; color: {{ actif ? 'var(--navy)' : 'var(--muted)' }}; font-weight: {{ actif ? '600' : '400' }};">{{ phase.nom }}</div>
+                    </div>
                 {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if is_granted('ROLE_CHEF_PROJET') and etapeActuelle == 3 %}
+    <div class="card">
+        <h2>Validation</h2>
+        <p style="color: var(--muted); font-size: 12.5px; margin: 0 0 12px;">
+            Ce projet attend votre décision (Validation ou Rejet) pour passer à la phase Prérequis.
+        </p>
+        <a href="{{ path('app_admin_validation_edit', {'id': projet.id}) }}" class="btn">Traiter la validation</a>
+    </div>
+    {% endif %}
+
+    {% if is_granted('ROLE_INGENIEUR') %}
+    <div class="card">
+        <h2>Phases du projet</h2>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            {# Étude : toujours accessible #}
+            <a href="{{ path('app_etude_projet_edit', {'id': projet.id}) }}" class="btn btn-outline">{{ projet.etudeProjet ? 'Modifier' : 'Ajouter' }} · Étude</a>
+
+            {% set phaseLinks = [
+                {key: 'PREREQUIS', route: 'app_prerequis_projet_edit', label: 'Prérequis', done: projet.prerequisProjet},
+                {key: 'DEPLOIEMENT', route: 'app_deploiement_projet_edit', label: 'Déploiement', done: projet.deploiementProjet},
+                {key: 'RECEPTION', route: 'app_reception_projet_edit', label: 'Réception', done: projet.receptionProjet},
+                {key: 'PRODUCTION', route: 'app_production_mensuelle_index', label: 'Production', done: null},
+            ] %}
+            {% for pl in phaseLinks %}
+                {% set etat = unlocked[pl.key] %}
+                {% if etat.unlocked %}
+                    <a href="{{ path(pl.route, {'id': projet.id}) }}" class="btn btn-outline">
+                        {{ pl.key == 'PRODUCTION' ? 'Production' : ((pl.done ? 'Modifier' : 'Ajouter') ~ ' · ' ~ pl.label) }}
+                    </a>
+                {% else %}
+                    <span class="btn btn-outline" style="opacity: 0.4; cursor: not-allowed; pointer-events: none;" title="{{ etat.message }}">
+                        🔒 {{ pl.label }}
+                    </span>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <p style="color: var(--muted); font-size: 12.5px; margin: 12px 0 0;">
+            La validation (phase 3) est effectuée par le chef de projet. Chaque phase suivante ne se débloque qu'une fois la précédente complétée.
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h2>Détails</h2>
+        <table class="table">
+            <tbody>
+                <tr>
+                    <th>Référence</th>
+                    <td>{{ projet.reference }}</td>
+                </tr>
+                <tr>
+                    <th>Région</th>
+                    <td>{{ projet.region ? projet.region.nom : '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Localisation</th>
+                    <td>{{ projet.localisation ?: '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Client</th>
+                    <td>{{ projet.nomClient ?: '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Nombre de ménages (étude)</th>
+                    <td>{{ projet.etudeProjet ? (projet.etudeProjet.nombreMenages ?: '—') : 'Étude non renseignée' }}</td>
+                </tr>
+                <tr>
+                    <th>Statut</th>
+                    <td>{{ projet.statut }}</td>
+                </tr>
+                <tr>
+                    <th>Date de création</th>
+                    <td>{{ projet.dateCreation ? projet.dateCreation|date('d/m/Y') : '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Créé par</th>
+                    <td>{{ projet.createdBy ? projet.createdBy.prenom ~ ' ' ~ projet.createdBy.nom : '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Description</th>
+                    <td>{{ projet.description ?: '—' }}</td>
+                </tr>
             </tbody>
         </table>
+    </div>
+
+    {% if projet.bilanLiaisons|length > 0 %}
+        <div class="card">
+            <h2>Bilans de liaison</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th class="num">Atténuation totale</th>
+                        <th class="num">Marge disponible</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for bilan in projet.bilanLiaisons %}
+                    <tr>
+                        <td>{{ bilan.dateCalcul ? bilan.dateCalcul|date('d/m/Y H:i') : '—' }}</td>
+                        <td class="num">{{ bilan.attenuationTotale }} dB</td>
+                        <td class="num">{{ bilan.margeDisponible }} dB</td>
+                        <td><a href="{{ path('app_bilan_liaison_show', {'id': bilan.id}) }}">Voir</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
-    <br>
-    <a href="{{ path('app_bilan_liaison_new', {'projetId': projet.id}) }}" class="btn">
-        + Ajouter un bilan de liaison
-    </a>
+
+    <div style="display: flex; gap: 16px; align-items: center;">
+        <a href="{{ path('app_projet_index') }}">← Retour à la liste</a>
+        {% if is_granted('ROLE_INGENIEUR') %}
+            {{ include('projet/delete.html.twig') }}
+        {% endif %}
     </div>
 {% endblock %}

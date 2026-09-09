@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Déploiement — {{ projet.nom }}{% endblock %}
+
+{% block body %}
+    <h1>Déploiement du projet « {{ projet.nom }} »</h1>
+    <p style="color: var(--muted); margin-top: -10px;">Phase 5 · Déploiement</p>
+
+    <div class="card" style="max-width: 560px;">
+        {{ form_start(form) }}
+            <div>
+                {{ form_label(form.entrepriseDeploiement) }}
+                {{ form_widget(form.entrepriseDeploiement, {attr: {required: 'required'}}) }}
+                {{ form_errors(form.entrepriseDeploiement) }}
+            </div>
+            <div>
+                {{ form_label(form.marcheDeploiement) }}
+                {{ form_widget(form.marcheDeploiement, {attr: {required: 'required'}}) }}
+                {{ form_errors(form.marcheDeploiement) }}
+            </div>
+            <div>
+                {{ form_label(form.dateDebut) }}
+                {{ form_widget(form.dateDebut, {attr: {required: 'required', id: 'deploiement_dateDebut'}}) }}
+                {{ form_errors(form.dateDebut) }}
+            </div>
+            <div>
+                {{ form_label(form.dateFin) }}
+                {{ form_widget(form.dateFin, {attr: {required: 'required', id: 'deploiement_dateFin'}}) }}
+                {{ form_errors(form.dateFin) }}
+            </div>
+            <button type="submit">Enregistrer</button>
+        {{ form_end(form) }}
+    </div>
+
+    <a href="{{ path('app_projet_show', {'id': projet.id}) }}">← Retour au projet</a>
+
+    <script>
+        // Empêche de choisir une date de fin avant la date de début
+        (function () {
+            const debut = document.getElementById('deploiement_dateDebut');
+            const fin = document.getElementById('deploiement_dateFin');
+            if (!debut || !fin) return;
+
+            function syncMin() {
+                if (debut.value) {
+                    fin.min = debut.value;
+                    if (fin.value && fin.value < debut.value) {
+                        fin.setCustomValidity('La date de fin doit être postérieure ou égale à la date de début.');
+                    } else {
+                        fin.setCustomValidity('');
+                    }
+                }
+            }
+
+            debut.addEventListener('change', syncMin);
+            fin.addEventListener('change', syncMin);
+            syncMin();
+        })();
+    </script>
+{% endblock %}

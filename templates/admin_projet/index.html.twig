@@ -1,0 +1,191 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Projets — Statistiques{% endblock %}
+
+{% block body %}
+    <h1>Projets</h1>
+    <p style="color: var(--muted); margin-top: -10px;">
+        Vue statistique en lecture seule. La gestion des projets (création,
+        modification) se fait par les ingénieurs et chefs de projet.
+    </p>
+
+    <div class="card">
+        <h2>Vue d'ensemble</h2>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="min-width: 140px;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size: 28px; font-weight: 600; color: var(--navy);">{{ total }}</div>
+                <div style="color: var(--muted); font-size: 13px;">Projets au total</div>
+            </div>
+            <div style="min-width: 140px;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size: 28px; font-weight: 600; color: var(--navy);">{{ totalRegions }}</div>
+                <div style="color: var(--muted); font-size: 13px;">Régions</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Tableau de bord analytique</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px;">
+            <div>
+                <h3 style="font-size: 14px; color: var(--muted); font-weight: 600; margin-bottom: 10px;">Projets par phase</h3>
+                <canvas id="chartPhases" height="220"></canvas>
+            </div>
+            <div>
+                <h3 style="font-size: 14px; color: var(--muted); font-weight: 600; margin-bottom: 10px;">Projets par région</h3>
+                <canvas id="chartRegions" height="220"></canvas>
+            </div>
+        </div>
+        <div style="margin-top: 28px;">
+            <h3 style="font-size: 14px; color: var(--muted); font-weight: 600; margin-bottom: 10px;">Clients par ingénieur / chef de projet</h3>
+            <canvas id="chartClients" height="120"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Répartition par phase</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px;">
+            {% for p in parPhase %}
+                <div style="background: var(--surface); border-radius: 10px; padding: 14px 12px; text-align: center;">
+                    <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">{{ p.label }}</div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: var(--navy);">{{ p.total }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Répartition par région</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Région</th>
+                    <th class="num">Projets</th>
+                    <th class="num">En production</th>
+                    <th class="num">En validation</th>
+                    <th class="num">Bloqués</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in parRegion %}
+                <tr>
+                    <td>{{ r.nom }}</td>
+                    <td class="num">{{ r.total }}</td>
+                    <td class="num">{{ r.production }}</td>
+                    <td class="num">{{ r.validation }}</td>
+                    <td class="num">{{ r.bloques }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">Aucun projet rattaché à une région pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Clients par ingénieur / chef de projet</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Responsable</th>
+                    <th class="num">Nombre de clients</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in clientsParResponsable %}
+                <tr>
+                    <td>{{ row.prenom }} {{ row.nom }}</td>
+                    <td class="num">{{ row.nbClients }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="2">Aucune donnée d'étude (nombre de ménages) saisie pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Liste des projets</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Région</th>
+                    <th>Phase</th>
+                    <th>Statut</th>
+                    <th>Créé par</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for projet in projets %}
+                <tr>
+                    <td>{{ projet.nom }}</td>
+                    <td>{{ projet.region ? projet.region.nom : '—' }}</td>
+                    <td>{{ projet.phaseActuelle }}</td>
+                    <td>{{ projet.statut }}</td>
+                    <td>{{ projet.createdBy ? projet.createdBy.prenom ~ ' ' ~ projet.createdBy.nom : '—' }}</td>
+                    <td></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">Aucun projet enregistré pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        const phaseLabels = {{ chartPhaseLabels|json_encode|raw }};
+        const phaseData = {{ chartPhaseData|json_encode|raw }};
+
+        const regionLabels = {{ chartRegionLabels|json_encode|raw }};
+        const regionData = {{ chartRegionData|json_encode|raw }};
+
+        const clientLabels = {{ chartClientLabels|json_encode|raw }};
+        const clientData = {{ chartClientData|json_encode|raw }};
+
+        const colors = ['#17B8A6', '#2E6FF2', '#F5A623', '#E84393', '#7C4DFF', '#3FCE9A', '#F2784B'];
+
+        new Chart(document.getElementById('chartPhases'), {
+            type: 'bar',
+            data: {
+                labels: phaseLabels,
+                datasets: [{ label: 'Projets', data: phaseData, backgroundColor: '#2E6FF2', borderRadius: 6 }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById('chartRegions'), {
+            type: 'doughnut',
+            data: {
+                labels: regionLabels,
+                datasets: [{ data: regionData, backgroundColor: colors }]
+            },
+            options: {
+                plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+        });
+
+        new Chart(document.getElementById('chartClients'), {
+            type: 'bar',
+            data: {
+                labels: clientLabels,
+                datasets: [{ label: 'Clients', data: clientData, backgroundColor: '#17B8A6', borderRadius: 6 }]
+            },
+            options: {
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    </script>
+{% endblock %}

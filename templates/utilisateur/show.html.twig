@@ -1,15 +1,36 @@
 {% extends 'base.html.twig' %}
-{% block title %}Utilisateur{% endblock %}
+
+{% block title %}Fiche utilisateur{% endblock %}
+
 {% block body %}
     <h1>{{ utilisateur.prenom }} {{ utilisateur.nom }}</h1>
+
     <div class="card">
-    <table class="table">
-        <tbody>
-            <tr><th>Email</th><td>{{ utilisateur.email }}</td></tr>
-            <tr><th>Rôle</th><td>{{ utilisateur.role }}</td></tr>
-        </tbody>
-    </table>
-    <a href="{{ path('app_utilisateur_index') }}">← Retour à la liste</a>
-    <a href="{{ path('app_utilisateur_edit', {'id': utilisateur.id}) }}">modifier</a>
+        <table class="table">
+            <tbody>
+                <tr>
+                    <th>Id</th>
+                    <td>{{ utilisateur.id }}</td>
+                </tr>
+                <tr>
+                    <th>Nom</th>
+                    <td>{{ utilisateur.nom }}</td>
+                </tr>
+                <tr>
+                    <th>Prénom</th>
+                    <td>{{ utilisateur.prenom }}</td>
+                </tr>
+                <tr>
+                    <th>Email</th>
+                    <td>{{ utilisateur.email }}</td>
+                </tr>
+                <tr>
+                    <th>Rôle</th>
+                    <td>{{ utilisateur.role ? utilisateur.role.libelle : '—' }}</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
+
+    <a href="{{ path('app_utilisateur_index') }}">← Retour à la liste</a>
 {% endblock %}

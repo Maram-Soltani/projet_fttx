@@ -4,32 +4,47 @@
 
 {% block body %}
     <h1>Bilan de liaison — {{ bilan_liaison.projet.nom }}</h1>
+    <p style="color: var(--muted); margin-top: -12px; margin-bottom: 24px;">
+        Calculé le {{ bilan_liaison.dateCalcul ? bilan_liaison.dateCalcul|date('d/m/Y H:i') : '—' }}
+    </p>
 
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Atténuation totale</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--navy);">{{ bilan_liaison.attenuationTotale }} <span style="font-size: 14px; font-weight: 500; color: var(--muted);">dB</span></div>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Puissance reçue</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--navy);">{{ bilan_liaison.puissanceRecue }} <span style="font-size: 14px; font-weight: 500; color: var(--muted);">dBm</span></div>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Marge disponible</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: {{ bilan_liaison.margeDisponible >= 0 ? 'var(--teal)' : 'var(--danger)' }};">{{ bilan_liaison.margeDisponible }} <span style="font-size: 14px; font-weight: 500; color: var(--muted);">dB</span></div>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Distance max théorique</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--navy);">{{ bilan_liaison.distanceMaxTheorique }} <span style="font-size: 14px; font-weight: 500; color: var(--muted);">km</span></div>
+        </div>
+    </div>
+
+    <h2>Paramètres saisis</h2>
     <div class="card">
-    <h3>Paramètres saisis</h3>
     <table class="table">
         <tbody>
-            <tr><th>Puissance émise</th><td>{{ bilan_liaison.puissanceEmise }} dBm</td></tr>
-            <tr><th>Sensibilité récepteur</th><td>{{ bilan_liaison.sensibiliteRecepteur }} dBm</td></tr>
-            <tr><th>Longueur liaison</th><td>{{ bilan_liaison.longueurLiaison }} km</td></tr>
-            <tr><th>Affaiblissement linéique</th><td>{{ bilan_liaison.affaiblissementLineique }} dB/km</td></tr>
-            <tr><th>Nombre connecteurs</th><td>{{ bilan_liaison.nombreConnecteurs }}</td></tr>
-            <tr><th>Nombre épissures</th><td>{{ bilan_liaison.nombreEpissures }}</td></tr>
-            <tr><th>Marge sécurité</th><td>{{ bilan_liaison.margeSecurite }} dB</td></tr>
-            <tr><th>Date calcul</th><td>{{ bilan_liaison.dateCalcul ? bilan_liaison.dateCalcul|date('d/m/Y H:i') : '' }}</td></tr>
+            <tr><th>Puissance émise</th><td class="num">{{ bilan_liaison.puissanceEmise }} dBm</td></tr>
+            <tr><th>Sensibilité récepteur</th><td class="num">{{ bilan_liaison.sensibiliteRecepteur }} dBm</td></tr>
+            <tr><th>Longueur liaison</th><td class="num">{{ bilan_liaison.longueurLiaison }} km</td></tr>
+            <tr><th>Affaiblissement linéique</th><td class="num">{{ bilan_liaison.affaiblissementLineique }} dB/km</td></tr>
+            <tr><th>Nombre connecteurs</th><td class="num">{{ bilan_liaison.nombreConnecteurs }}</td></tr>
+            <tr><th>Nombre épissures</th><td class="num">{{ bilan_liaison.nombreEpissures }}</td></tr>
+            <tr><th>Marge sécurité</th><td class="num">{{ bilan_liaison.margeSecurite }} dB</td></tr>
         </tbody>
     </table>
     </div>
 
-    <div class="resultats">
-        <h3>Résultats du calcul</h3>
-        <p>Atténuation totale : {{ bilan_liaison.attenuationTotale }} dB</p>
-        <p>Puissance reçue : {{ bilan_liaison.puissanceRecue }} dBm</p>
-        <p>Marge disponible : {{ bilan_liaison.margeDisponible }} dB</p>
-        <p>Distance max théorique : {{ bilan_liaison.distanceMaxTheorique }} km</p>
+    <div style="display:flex; align-items:center; gap: 4px; margin-top: 8px;">
+        <a href="{{ path('app_projet_show', {'id': bilan_liaison.projet.id}) }}">← Retour au projet</a>
+        <a href="{{ path('app_bilan_liaison_edit', {'id': bilan_liaison.id}) }}" class="btn" style="margin-left: auto;">Modifier</a>
+        {{ include('bilan_liaison/_delete_form.html.twig') }}
     </div>
-
-    <a href="{{ path('app_projet_show', {'id': bilan_liaison.projet.id}) }}">← Retour au projet</a>
-    <a href="{{ path('app_bilan_liaison_edit', {'id': bilan_liaison.id}) }}">modifier</a>
-    {{ include('bilan_liaison/_delete_form.html.twig') }}
 {% endblock %}

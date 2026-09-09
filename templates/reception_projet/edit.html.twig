@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réception — {{ projet.nom }}{% endblock %}
+
+{% block body %}
+    <h1>Réception des travaux « {{ projet.nom }} »</h1>
+    <p style="color: var(--muted); margin-top: -10px;">Phase 6 · Réception</p>
+
+    <div class="card" style="max-width: 560px;">
+        {{ form_start(form) }}
+            <div>
+                {{ form_label(form.dateReception) }}
+                {{ form_widget(form.dateReception, {attr: {required: 'required'}}) }}
+                {{ form_errors(form.dateReception) }}
+            </div>
+            <div>
+                {{ form_label(form.statutReception) }}
+                {{ form_widget(form.statutReception, {attr: {required: 'required'}}) }}
+                {{ form_errors(form.statutReception) }}
+            </div>
+            <div>
+                {{ form_label(form.observations) }}
+                {{ form_widget(form.observations, {attr: {rows: 3}}) }}
+                {{ form_errors(form.observations) }}
+            </div>
+            <button type="submit">Enregistrer</button>
+        {{ form_end(form) }}
+    </div>
+
+    <a href="{{ path('app_projet_show', {'id': projet.id}) }}">← Retour au projet</a>
+{% endblock %}

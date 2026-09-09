@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Prérequis — {{ projet.nom }}{% endblock %}
+
+{% block body %}
+    <h1>Prérequis du projet « {{ projet.nom }} »</h1>
+    <p style="color: var(--muted); margin-top: -10px;">Phase 4 · Prérequis</p>
+
+    <div class="card" style="max-width: 560px;">
+        {{ form_start(form) }}
+            <div>
+                {{ form_label(form.nomEntreprise) }}
+                {{ form_widget(form.nomEntreprise, {attr: {required: 'required', maxlength: 150}}) }}
+                {{ form_errors(form.nomEntreprise) }}
+            </div>
+            <div>
+                {{ form_label(form.marche) }}
+                {{ form_widget(form.marche, {attr: {required: 'required', maxlength: 150}}) }}
+                {{ form_errors(form.marche) }}
+            </div>
+            <button type="submit">Enregistrer</button>
+        {{ form_end(form) }}
+    </div>
+
+    <a href="{{ path('app_projet_show', {'id': projet.id}) }}">← Retour au projet</a>
+{% endblock %}

@@ -1,29 +1,98 @@
 {% extends 'base.html.twig' %}
-{% block title %}Utilisateurs{% endblock %}
+
+{% block title %}Tableau de bord{% endblock %}
+
 {% block body %}
-    <h1>Utilisateurs</h1>
-    <div class="card">
-    <table class="table">
-        <thead>
-            <tr><th>Nom</th><th>Prénom</th><th>Email</th><th>Rôle</th><th>actions</th></tr>
-        </thead>
-        <tbody>
-        {% for utilisateur in utilisateurs %}
-            <tr>
-                <td>{{ utilisateur.nom }}</td>
-                <td>{{ utilisateur.prenom }}</td>
-                <td>{{ utilisateur.email }}</td>
-                <td>{{ utilisateur.role }}</td>
-                <td>
-                    <a href="{{ path('app_utilisateur_show', {'id': utilisateur.id}) }}">voir</a>
-                    <a href="{{ path('app_utilisateur_edit', {'id': utilisateur.id}) }}">modifier</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="5">Aucun utilisateur enregistré.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <h1>Tableau de bord FTTX</h1>
+    <p style="color: var(--muted); margin-top: -12px; margin-bottom: 24px;">Suivi des projets par région</p>
+
+    {% set type_colors = {
+        'success': 'var(--teal)',
+        'warning': 'var(--amber)',
+        'danger': 'var(--danger)',
+        'neutral': 'var(--muted)',
+    } %}
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Régions</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--navy);">{{ stats.regions }}</div>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Projets actifs</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--navy);">{{ stats.projets_actifs }}</div>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">En production</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--teal);">{{ stats.en_production }}</div>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px 20px;">
+            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Bloqués</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600; color: var(--danger);">{{ stats.bloques }}</div>
+        </div>
     </div>
-    <a href="{{ path('app_utilisateur_new') }}" class="btn">+ Nouvel utilisateur</a>
+
+    <h2>Pipeline des phases</h2>
+    <div class="card">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
+            {% for phase in phases %}
+                <div style="background: {{ phase.numero == 7 ? '#EAF7F1' : 'var(--surface)' }}; border-radius: 10px; padding: 14px 12px; text-align: center;">
+                    <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">{{ phase.numero }} · {{ phase.nom }}</div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; color: {{ phase.numero == 7 ? 'var(--teal)' : 'var(--navy)' }};">{{ phase.nombre }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+        <h2>Régions</h2>
+        <a href="{{ path('app_admin_projet_index') }}">Voir les {{ stats.regions }} régions</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        {% for region in regions %}
+            <div class="card" style="margin-bottom: 0;">
+                <h3>{{ region.nom }}</h3>
+                <p style="margin: 0 0 6px; color: var(--muted); font-size: 13px;">{{ region.projets }} projets</p>
+                <p style="margin: 0; font-size: 13px; font-weight: 600; color: {{ type_colors[region.type] ?? 'var(--muted)' }};">{{ region.statut }}</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <h2>Clients par ingénieur / chef de projet</h2>
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Responsable</th>
+                    <th class="num">Nombre de clients</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in clientsParResponsable %}
+                <tr>
+                    <td>{{ row.prenom }} {{ row.nom }}</td>
+                    <td class="num">{{ row.nbClients }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="2">Aucune donnée d'étude (nombre de ménages) saisie pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Activité récente</h2>
+    <div class="card">
+        <ul style="list-style: none; padding: 0; margin: 0;">
+            {% for activite in activites %}
+                <li style="padding: 10px 0; {{ not loop.last ? 'border-bottom: 1px solid var(--border);' : '' }} display: flex; justify-content: space-between; gap: 16px;">
+                    <span>{{ activite.texte }}</span>
+                    <span style="color: var(--muted); font-size: 13px; white-space: nowrap;">{{ activite.quand }}</span>
+                </li>
+            {% else %}
+                <li style="color: var(--muted); padding: 10px 0;">Aucune activité récente.</li>
+            {% endfor %}
+        </ul>
+    </div>
 {% endblock %}
